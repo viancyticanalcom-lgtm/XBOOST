@@ -5,6 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.opengl.EGL14
+import android.opengl.EGLConfig
+import android.opengl.EGLDisplay
+import android.opengl.EGLSurface
+import android.opengl.GLES20
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +53,7 @@ fun GpuAssistScreen(onBack: () -> Unit) {
         val info = activityManager.deviceConfigurationInfo
         info?.glEsVersion ?: "No disponible"
     }
+    val gpuRenderer = remember { detectGpuRenderer() }
     val vulkan = remember {
         pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL) ||
             pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
@@ -91,7 +97,7 @@ fun GpuAssistScreen(onBack: () -> Unit) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Diagnóstico gráfico", style = MaterialTheme.typography.titleLarge)
                         Text("Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}")
-                        Text("GPU: ${Build.HARDWARE}")
+                        Text("Renderizador gráfico: $gpuRenderer")
                         Text("OpenGL ES: $glVersion")
                         Text("Compatibilidad Vulkan: ${if (vulkan) "detectada por Android" else "no declarada por Android"}")
                         Text(
@@ -145,6 +151,46 @@ fun GpuAssistScreen(onBack: () -> Unit) {
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
             }
+        }
+    }
+}
+
+/** Reads the actual OpenGL renderer through a temporary, off-screen ES2 context. */
+private fun detectGpuRenderer(): String {
+    var display: EGLDisplay = EGL14.EGL_NO_DISPLAY
+    var surface: EGLSurface = EGL14.EGL_NO_SURFACE
+    var context = EGL14.EGL_NO_CONTEXT
+    return try {
+        display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
+        if (display == EGL14.EGL_NO_DISPLAY) return "No disponible"
+        val versions = IntArray(2)
+        if (!EGL14.eglInitialize(display, versions, 0, versions, 1)) return "No disponible"
+        val attributes = intArrayOf(
+            EGL14.EGL_RENDERABLE_TYPE, 4,
+            EGL14.EGL_SURFACE_TYPE, EGL14.EGL_PBUFFER_BIT,
+            EGL14.EGL_NONE
+        )
+        val configs = arrayOfNulls<EGLConfig>(1)
+        val count = IntArray(1)
+        if (!EGL14.eglChooseConfig(display, attributes, 0, configs, 0, 1, count, 0) || count[0] == 0)
+            return "No disponible"
+        val config = configs[0] ?: return "No disponible"
+        val surfaceAttributes = intArrayOf(EGL14.EGL_WIDTH, 1, EGL14.EGL_HEIGHT, 1, EGL14.EGL_NONE)
+        surface = EGL14.eglCreatePbufferSurface(display, config, surfaceAttributes, 0)
+        val contextAttributes = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE)
+        context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttributes, 0)
+        if (surface == EGL14.EGL_NO_SURFACE || context == EGL14.EGL_NO_CONTEXT ||
+            !EGL14.eglMakeCurrent(display, surface, surface, context)
+        ) return "No disponible"
+        GLES20.glGetString(GLES20.GL_RENDERER) ?: "No disponible"
+    } catch (_: Exception) {
+        "No disponible"
+    } finally {
+        if (display != EGL14.EGL_NO_DISPLAY) {
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+            if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, surface)
+            if (context != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, context)
+            EGL14.eglTerminate(display)
         }
     }
 }
