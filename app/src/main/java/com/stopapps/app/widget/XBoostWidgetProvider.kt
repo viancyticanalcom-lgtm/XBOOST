@@ -63,7 +63,10 @@ class XBoostWidgetProvider : AppWidgetProvider() {
                 != AppOpsManager.MODE_ALLOWED
             ) return null
             val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-            val events = usage.queryEvents(System.currentTimeMillis() - 20_000L, System.currentTimeMillis())
+            val now = System.currentTimeMillis()
+            // Read a broad event window so a game that has stayed open for
+            // several minutes is still recognized as the active package.
+            val events = usage.queryEvents(now - 24L * 60L * 60L * 1000L, now)
             val event = UsageEvents.Event()
             var latestTime = 0L
             var latestPackage: String? = null
@@ -72,9 +75,12 @@ class XBoostWidgetProvider : AppWidgetProvider() {
                 val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
                     (android.os.Build.VERSION.SDK_INT >= 29 &&
                         event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
-                if (resumed && event.timeStamp >= latestTime) {
+                val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
+                    (android.os.Build.VERSION.SDK_INT >= 29 &&
+                        event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
+                if ((resumed || paused) && event.timeStamp >= latestTime) {
                     latestTime = event.timeStamp
-                    latestPackage = event.packageName
+                    latestPackage = if (resumed) event.packageName else null
                 }
             }
             latestPackage
