@@ -1,6 +1,9 @@
 package com.stopapps.app.service
 
 import android.app.Notification
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.appwidget.AppWidgetManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -10,6 +13,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
+import android.os.Process
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -20,6 +28,7 @@ import com.stopapps.app.accessibility.ForceStopEngine
 import com.stopapps.app.accessibility.ForceStopEngineHolder
 import com.stopapps.app.accessibility.StopAccessService
 import com.stopapps.app.data.PrefsStore
+import com.stopapps.app.data.AutoWhitelist
 import com.stopapps.app.widget.XBoostWidgetProvider
 import com.stopapps.app.ui.formatBytes
 import kotlinx.coroutines.CoroutineScope
@@ -107,6 +116,23 @@ class StopRunnerService : Service() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+                val safePackages = safeTargets(packages)
+                if (safePackages == null) {
+                    notifySummary(
+                        "Protección de juego necesaria",
+                        "Activa Acceso de uso para que XBOOST pueda excluir la aplicación que estás utilizando."
+                    )
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                if (safePackages.isEmpty()) {
+                    notifySummary(
+                        "Nada que limpiar",
+                        "No hay aplicaciones de usuario seguras en la selección."
+                    )
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 when (StopAccessService.state(this)) {
                     AccessibilityState.DISABLED -> {
                         notifySummary(
@@ -134,10 +160,78 @@ class StopRunnerService : Service() {
                     return START_NOT_STICKY
                 }
                 startAsForeground(getString(R.string.notif_starting))
-                beginRun(packages, turbo, returnToApp)
+                beginRun(safePackages, turbo, returnToApp)
             }
         }
         return START_NOT_STICKY
+    }
+
+    /**
+     * Last-line safety gate shared by UI, widget and floating control.
+     * Never force-stop the foreground app, XBOOST itself, the launcher,
+     * the active keyboard, preinstalled system apps, or known critical
+     * Android/OEM packages. Usage access is mandatory so game protection
+     * fails closed instead of guessing which app is in front.
+     */
+    private fun safeTargets(requested: List<String>): List<String>? {
+        val ops = getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        if (ops.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                packageName
+            ) != AppOpsManager.MODE_ALLOWED
+        ) return null
+
+        val now = System.currentTimeMillis()
+        val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        var foreground: String? = null
+        var latest = 0L
+        try {
+            val events = usage.queryEvents(now - 24L * 60L * 60L * 1000L, now)
+            val event = UsageEvents.Event()
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                    (Build.VERSION.SDK_INT >= 29 &&
+                        event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
+                val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
+                    (Build.VERSION.SDK_INT >= 29 &&
+                        event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
+                if ((resumed || paused) && event.timeStamp >= latest) {
+                    latest = event.timeStamp
+                    if (resumed) foreground = event.packageName
+                    else if (event.packageName == foreground) foreground = null
+                }
+            }
+        } catch (_: Exception) {
+            return null
+        }
+        if (foreground.isNullOrBlank()) return null
+
+        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val launcher = try {
+            @Suppress("DEPRECATION")
+            packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.packageName
+        } catch (_: Exception) { null }
+
+        val imePackage = try {
+            val id = Settings.Secure.getString(
+                contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD
+            )
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.enabledInputMethodList.firstOrNull { it.id == id }?.packageName
+        } catch (_: Exception) { null }
+
+        return requested.distinct().filter { pkg ->
+            if (pkg == packageName || pkg == foreground || pkg == launcher ||
+                pkg == imePackage || pkg in AutoWhitelist.SYSTEM_PACKAGES
+            ) return@filter false
+            try {
+                val info = packageManager.getApplicationInfo(pkg, 0)
+                info.enabled && (info.flags and ApplicationInfo.FLAG_SYSTEM) == 0
+            } catch (_: Exception) { false }
+        }
     }
 
     private fun beginRun(packages: List<String>, turbo: Boolean, returnToApp: Boolean) {
