@@ -8,7 +8,14 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.provider.Settings
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,7 +81,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -84,6 +95,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlin.math.PI
+import kotlin.math.sin
 import com.stopapps.app.R
 import com.stopapps.app.data.AppEntry
 import com.stopapps.app.service.FloatingBarService
@@ -585,6 +598,15 @@ private fun RamCard(
         targetValue = percent / 100f,
         label = "ram-reactor-gauge"
     )
+    val wavePhase by rememberInfiniteTransition(label = "ram-liquid").animateFloat(
+        initialValue = 0f,
+        targetValue = 2f * PI.toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "ram-liquid-phase"
+    )
     val ramColor = when {
         percent >= 85 -> Color(0xFFFF4D4D)
         percent >= 70 -> Color(0xFFFFB020)
@@ -600,13 +622,29 @@ private fun RamCard(
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(76.dp)) {
-                    CircularProgressIndicator(
-                        progress = { animatedPercent },
-                        modifier = Modifier.fillMaxSize(),
-                        color = ramColor,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeWidth = 7.dp
-                    )
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val w = size.width
+                        val h = size.height
+                        val circle = Path().apply { addOval(Rect(0f, 0f, w, h)) }
+                        drawCircle(color = MaterialTheme.colorScheme.surfaceVariant)
+                        clipPath(circle) {
+                            val level = h * (1f - animatedPercent)
+                            val water = Path().apply {
+                                moveTo(0f, level)
+                                var x = 0f
+                                while (x <= w) {
+                                    val y = level + sin(((x / w) * 2f * PI.toFloat() + wavePhase).toDouble()).toFloat() * 4f
+                                    lineTo(x, y)
+                                    x += 2f
+                                }
+                                lineTo(w, h)
+                                lineTo(0f, h)
+                                close()
+                            }
+                            drawPath(water, color = ramColor.copy(alpha = 0.82f))
+                        }
+                        drawCircle(color = ramColor, style = Stroke(width = 5f))
+                    }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             if (ram == null) "--" else "$percent%",
