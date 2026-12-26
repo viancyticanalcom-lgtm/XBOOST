@@ -72,7 +72,7 @@
         android:layout_height="38dp"
         android:layout_marginTop="12dp"
         android:gravity="center"
-        android:text="ABRIR XBOOST"
+        android:text="LIMPIAR SELECCIÓN"
         android:textColor="#101820"
         android:textSize="11sp"
         android:textStyle="bold"
