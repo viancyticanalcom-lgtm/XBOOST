@@ -22,6 +22,10 @@
         </intent>
     </queries>
 
+    <permission
+        android:name="com.xboost.app.permission.INTERNAL_WIDGET"
+        android:protectionLevel="signature" />
+
     <application
         android:name=".StopApps"
         android:allowBackup="true"
@@ -61,6 +65,7 @@
         <receiver
             android:name=".widget.XBoostWidgetProvider"
             android:exported="true"
+            android:permission="com.xboost.app.permission.INTERNAL_WIDGET"
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
