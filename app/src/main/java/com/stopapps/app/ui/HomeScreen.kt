@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.provider.Settings
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -103,6 +104,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val apps by vm.apps.collectAsState()
     val ram by vm.ram.collectAsState()
+    val batteryTemperature by vm.batteryTemperature.collectAsState()
     val loading by vm.loading.collectAsState()
     val selection by vm.selection.collectAsState()
     val turbo by vm.turbo.collectAsState()
@@ -210,7 +212,7 @@ fun HomeScreen(
 
                 // ---- memory ----
                 item { SectionHeader(stringResource(R.string.section_memory)) }
-                item { RamCard(ram = ram) }
+                item { RamCard(ram = ram, batteryTemperature = batteryTemperature) }
 
                 // ---- service stopped by the phone: recovery banner ----
                 if (showServiceStoppedBanner) {
@@ -546,50 +548,94 @@ private fun RunProgressOverlay(
 }
 
 @Composable
-private fun RamCard(ram: com.stopapps.app.data.RamInfo?) {
+private fun RamCard(
+    ram: com.stopapps.app.data.RamInfo?,
+    batteryTemperature: Float?
+) {
+    val percent = ram?.usedPercent ?: 0
+    val animatedPercent by animateFloatAsState(
+        targetValue = percent / 100f,
+        label = "ram-reactor-gauge"
+    )
+    val ramColor = when {
+        percent >= 85 -> Color(0xFFFF4D4D)
+        percent >= 70 -> Color(0xFFFFB020)
+        else -> Color(0xFFB8F500)
+    }
+    val temperatureColor = when {
+        batteryTemperature == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        batteryTemperature >= 45f -> Color(0xFFFF4D4D)
+        batteryTemperature >= 40f -> Color(0xFFFFB020)
+        else -> Color(0xFFB8F500)
+    }
     GroupSurface {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_memory),
-                contentDescription = null,
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.ram_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                if (ram == null) {
-                    Text(
-                        stringResource(R.string.ram_loading),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(76.dp)) {
+                    CircularProgressIndicator(
+                        progress = { animatedPercent },
+                        modifier = Modifier.fillMaxSize(),
+                        color = ramColor,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        strokeWidth = 7.dp
                     )
-                } else {
-                    Text(
-                        stringResource(
-                            R.string.ram_stats,
-                            formatBytes(ram.usedBytes),
-                            formatBytes(ram.totalBytes),
-                            ram.usedPercent,
-                            formatBytes(ram.availBytes)
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { ram.usedPercent / 100f },
-                        modifier = Modifier.fillMaxWidth().height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            if (ram == null) "--" else "$percent%",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = ramColor,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text("RAM", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ram_title), style = MaterialTheme.typography.titleMedium)
+                    if (ram == null) {
+                        Text(
+                            stringResource(R.string.ram_loading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            stringResource(
+                                R.string.ram_stats,
+                                formatBytes(ram.usedBytes),
+                                formatBytes(ram.totalBytes),
+                                ram.usedPercent,
+                                formatBytes(ram.availBytes)
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painterResource(R.drawable.ic_memory),
+                    contentDescription = null,
+                    tint = temperatureColor,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("TEMPERATURA DE BATERÍA", style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    batteryTemperature?.let { String.format(java.util.Locale.getDefault(), "%.1f °C", it) } ?: "No disponible",
+                    color = temperatureColor,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Text(
+                "La temperatura corresponde a la batería, no al procesador.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
