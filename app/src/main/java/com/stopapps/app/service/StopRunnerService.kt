@@ -215,7 +215,6 @@ class StopRunnerService : Service() {
                     // the user stuck on the Settings screen.
                     try {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                            // Let the last OK click land before BACK.
                             kotlinx.coroutines.delay(if (turbo) 400 else 800)
                             if (returnToApp) {
                                 val svc = StopAccessService.instance
@@ -230,8 +229,8 @@ class StopRunnerService : Service() {
                                                 Intent.FLAG_ACTIVITY_CLEAR_TOP
                                         )
                                     startActivity(home)
-                                    }
-                        } catch (_: Exception) {
+                                } catch (_: Exception) {
+                                }
                             }
                         }
                     } catch (_: Exception) {
