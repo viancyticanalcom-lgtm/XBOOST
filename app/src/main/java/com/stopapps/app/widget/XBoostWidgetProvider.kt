@@ -80,7 +80,8 @@ class XBoostWidgetProvider : AppWidgetProvider() {
                         event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
                 if ((resumed || paused) && event.timeStamp >= latestTime) {
                     latestTime = event.timeStamp
-                    latestPackage = if (resumed) event.packageName else null
+                    if (resumed) latestPackage = event.packageName
+                    else if (event.packageName == latestPackage) latestPackage = null
                 }
             }
             latestPackage
