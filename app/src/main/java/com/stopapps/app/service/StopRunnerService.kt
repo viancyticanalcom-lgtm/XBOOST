@@ -1,10 +1,12 @@
 package com.stopapps.app.service
 
 import android.app.Notification
+import android.appwidget.AppWidgetManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -18,6 +20,7 @@ import com.stopapps.app.accessibility.ForceStopEngine
 import com.stopapps.app.accessibility.ForceStopEngineHolder
 import com.stopapps.app.accessibility.StopAccessService
 import com.stopapps.app.data.PrefsStore
+import com.stopapps.app.widget.XBoostWidgetProvider
 import com.stopapps.app.ui.formatBytes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -170,6 +173,24 @@ class StopRunnerService : Service() {
                             val store = PrefsStore(applicationContext)
                             store.setLastStoppedTime(System.currentTimeMillis())
                             store.addMiInvalidPacks(result.invalid)
+                        } catch (_: Exception) {
+                        }
+                    }
+                    if (!result.cancelled && !returnToApp) {
+                        try {
+                            PrefsStore(applicationContext).setWidgetSelection(emptySet())
+                            val manager = AppWidgetManager.getInstance(applicationContext)
+                            val ids = manager.getAppWidgetIds(
+                                ComponentName(applicationContext, XBoostWidgetProvider::class.java)
+                            )
+                            if (ids.isNotEmpty()) {
+                                sendBroadcast(
+                                    Intent(applicationContext, XBoostWidgetProvider::class.java).apply {
+                                        action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                                    }
+                                )
+                            }
                         } catch (_: Exception) {
                         }
                     }
