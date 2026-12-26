@@ -127,6 +127,9 @@ class StopRunnerService : Service() {
                     }
                     AccessibilityState.CONNECTED -> Unit
                 }
+                if (ForceStopEngineHolder.engine?.running == true) {
+                    return START_NOT_STICKY
+                }
                 startAsForeground(getString(R.string.notif_starting))
                 beginRun(packages, turbo, returnToApp)
             }
