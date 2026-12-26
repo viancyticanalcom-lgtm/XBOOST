@@ -37,15 +37,17 @@ class StopRunnerService : Service() {
         const val ACTION_CANCEL = "com.stopapps.app.action.CANCEL"
         const val EXTRA_PACKAGES = "packages"
         const val EXTRA_TURBO = "turbo"
+        const val EXTRA_RETURN_TO_APP = "return_to_app"
 
         private const val CHANNEL_ID = "stop_run"
         private const val NOTIF_ID = 1001
 
-        fun start(context: Context, packages: List<String>, turbo: Boolean) {
+        fun start(context: Context, packages: List<String>, turbo: Boolean, returnToApp: Boolean = true) {
             val intent = Intent(context, StopRunnerService::class.java).apply {
                 action = ACTION_START
                 putStringArrayListExtra(EXTRA_PACKAGES, ArrayList(packages))
                 putExtra(EXTRA_TURBO, turbo)
+                putExtra(EXTRA_RETURN_TO_APP, returnToApp)
             }
             try {
                 if (Build.VERSION.SDK_INT >= 26) {
@@ -97,6 +99,7 @@ class StopRunnerService : Service() {
                 val packages =
                     intent.getStringArrayListExtra(EXTRA_PACKAGES)?.toList() ?: emptyList()
                 val turbo = intent.getBooleanExtra(EXTRA_TURBO, false)
+                val returnToApp = intent.getBooleanExtra(EXTRA_RETURN_TO_APP, true)
                 if (packages.isEmpty()) {
                     stopSelf()
                     return START_NOT_STICKY
@@ -125,13 +128,13 @@ class StopRunnerService : Service() {
                     AccessibilityState.CONNECTED -> Unit
                 }
                 startAsForeground(getString(R.string.notif_starting))
-                beginRun(packages, turbo)
+                beginRun(packages, turbo, returnToApp)
             }
         }
         return START_NOT_STICKY
     }
 
-    private fun beginRun(packages: List<String>, turbo: Boolean) {
+    private fun beginRun(packages: List<String>, turbo: Boolean, returnToApp: Boolean) {
         val eng = ForceStopEngineHolder.engine
             ?: ForceStopEngine(applicationContext).also { ForceStopEngineHolder.engine = it }
         engine = eng
@@ -214,19 +217,21 @@ class StopRunnerService : Service() {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                             // Let the last OK click land before BACK.
                             kotlinx.coroutines.delay(if (turbo) 400 else 800)
-                            val svc = StopAccessService.instance
-                            if (svc != null) {
-                                svc.pressBack()
-                                kotlinx.coroutines.delay(if (turbo) 400 else 600)
-                            }
-                            try {
-                                val home = Intent(applicationContext, MainActivity::class.java)
-                                    .setFlags(
-                                        Intent.FLAG_ACTIVITY_NEW_TASK or
-                                            Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                    )
-                                startActivity(home)
-                            } catch (_: Exception) {
+                            if (returnToApp) {
+                                val svc = StopAccessService.instance
+                                if (svc != null) {
+                                    svc.pressBack()
+                                    kotlinx.coroutines.delay(if (turbo) 400 else 600)
+                                }
+                                try {
+                                    val home = Intent(applicationContext, MainActivity::class.java)
+                                        .setFlags(
+                                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                                Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                        )
+                                    startActivity(home)
+                                    }
+                        } catch (_: Exception) {
                             }
                         }
                     } catch (_: Exception) {
