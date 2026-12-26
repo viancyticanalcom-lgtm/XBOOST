@@ -163,8 +163,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
-        viewModelScope.launch { _selection.value = prefs.widgetSelection.first() }
-        refreshAll()
+        viewModelScope.launch {
+            _selection.value = prefs.widgetSelection.first()
+            refreshAll()
+        }
         startMonitors()
     }
 
@@ -233,6 +235,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             // hidden by turning "Include system apps" off).
             val pkgs = list.map { it.packageName }.toSet()
             _selection.value = _selection.value.intersect(pkgs)
+            prefs.setWidgetSelection(_selection.value)
         } finally {
             if (generation == loadGeneration) _loading.value = false
         }
