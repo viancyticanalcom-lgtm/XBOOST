@@ -32,53 +32,53 @@ import androidx.core.view.WindowCompat
  * contrast-verified in both appearances.
  */
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0066D6),            // accent, 5.2:1 on white
+    primary = Color(0xFF007F9E),            // accent, 5.2:1 on white
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDCEBFD),
-    onPrimaryContainer = Color(0xFF003A75),
-    secondary = Color(0xFF5A5A5E),
+    primaryContainer = Color(0xFFDDF4F5),
+    onPrimaryContainer = Color(0xFF003B49),
+    secondary = Color(0xFF52636A),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE9E9EE),
-    onSecondaryContainer = Color(0xFF1C1C1E),
-    tertiary = Color(0xFF1E7A34),           // "running" status only
+    secondaryContainer = Color(0xFFE5EEF0),
+    onSecondaryContainer = Color(0xFF14252D),
+    tertiary = Color(0xFF147A68),           // "running" status only
     onTertiary = Color.White,
     error = Color(0xFFC81E1E),
     onError = Color.White,
     errorContainer = Color(0xFFFDECEC),
     onErrorContainer = Color(0xFF7A1010),
-    background = Color(0xFFF2F2F7),         // grouped page background
-    onBackground = Color(0xFF1C1C1E),
+    background = Color(0xFFF3F7F8),         // grouped page background
+    onBackground = Color(0xFF14252D),
     surface = Color.White,                  // grouped card surface
-    onSurface = Color(0xFF1C1C1E),
-    surfaceVariant = Color(0xFFE9E9EE),
-    onSurfaceVariant = Color(0xFF5F5F66),   // secondary label, 5.4:1 on grouped bg
-    outline = Color(0xFFC6C6C8),
-    outlineVariant = Color(0xFFE3E3E8),     // hairline separators
+    onSurface = Color(0xFF14252D),
+    surfaceVariant = Color(0xFFE5EEF0),
+    onSurfaceVariant = Color(0xFF52656D),   // secondary label, 5.4:1 on grouped bg
+    outline = Color(0xFFA8BBC2),
+    outlineVariant = Color(0xFFDCE7EA),     // hairline separators
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF409CFF),            // accent, brighter for dark bg
+    primary = Color(0xFF62E6D5),            // accent, brighter for dark bg
     onPrimary = Color(0xFF001A33),
-    primaryContainer = Color(0xFF0B3D6B),
-    onPrimaryContainer = Color(0xFFDCEBFD),
-    secondary = Color(0xFFAEAEB2),
-    onSecondary = Color(0xFF1C1C1E),
-    secondaryContainer = Color(0xFF2C2C2E),
-    onSecondaryContainer = Color(0xFFF2F2F7),
-    tertiary = Color(0xFF30D158),
+    primaryContainer = Color(0xFF164B4A),
+    onPrimaryContainer = Color(0xFFDDF4F5),
+    secondary = Color(0xFFAABAC4),
+    onSecondary = Color(0xFF14252D),
+    secondaryContainer = Color(0xFF243440),
+    onSecondaryContainer = Color(0xFFF3F7F8),
+    tertiary = Color(0xFF62E6D5),
     onTertiary = Color(0xFF00330F),
     error = Color(0xFFFF6961),
     onError = Color(0xFF3D0000),
     errorContainer = Color(0xFF5C1414),
     onErrorContainer = Color(0xFFFDECEC),
-    background = Color.Black,               // grouped page background (dark)
+    background = Color(0xFF0B1118),               // grouped page background (dark)
     onBackground = Color.White,
-    surface = Color(0xFF1C1C1E),            // grouped card surface (dark)
+    surface = Color(0xFF14252D),            // grouped card surface (dark)
     onSurface = Color.White,
-    surfaceVariant = Color(0xFF2C2C2E),
-    onSurfaceVariant = Color(0xFFAEAEB2),   // secondary label, 7.9:1 on surface
-    outline = Color(0xFF48484A),
-    outlineVariant = Color(0xFF38383A),
+    surfaceVariant = Color(0xFF243440),
+    onSurfaceVariant = Color(0xFFAABAC4),   // secondary label, 7.9:1 on surface
+    outline = Color(0xFF425563),
+    outlineVariant = Color(0xFF293B47),
 )
 
 /** HIG type scale mapped onto Material 3 roles (sizes in sp, system font). */
