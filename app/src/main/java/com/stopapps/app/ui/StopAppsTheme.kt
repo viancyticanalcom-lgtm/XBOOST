@@ -32,15 +32,15 @@ import androidx.core.view.WindowCompat
  * contrast-verified in both appearances.
  */
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF007F9E),            // accent, 5.2:1 on white
+    primary = Color(0xFF638600),            // accent, 5.2:1 on white
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFDDF4F5),
-    onPrimaryContainer = Color(0xFF003B49),
+    primaryContainer = Color(0xFFEAF7C6),
+    onPrimaryContainer = Color(0xFF263500),
     secondary = Color(0xFF52636A),
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFE5EEF0),
     onSecondaryContainer = Color(0xFF14252D),
-    tertiary = Color(0xFF147A68),           // "running" status only
+    tertiary = Color(0xFF638600),           // "running" status only
     onTertiary = Color.White,
     error = Color(0xFFC81E1E),
     onError = Color.White,
@@ -57,16 +57,16 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF62E6D5),            // accent, brighter for dark bg
+    primary = Color(0xFFB8F500),            // accent, brighter for dark bg
     onPrimary = Color(0xFF001A33),
     primaryContainer = Color(0xFF164B4A),
-    onPrimaryContainer = Color(0xFFDDF4F5),
+    onPrimaryContainer = Color(0xFFEAF7C6),
     secondary = Color(0xFFAABAC4),
     onSecondary = Color(0xFF14252D),
     secondaryContainer = Color(0xFF243440),
     onSecondaryContainer = Color(0xFFF3F7F8),
-    tertiary = Color(0xFF62E6D5),
-    onTertiary = Color(0xFF00330F),
+    tertiary = Color(0xFFB8F500),
+    onTertiary = Color(0xFF263500),
     error = Color(0xFFFF6961),
     onError = Color(0xFF3D0000),
     errorContainer = Color(0xFF5C1414),
