@@ -97,10 +97,10 @@ class FloatingBarService : Service() {
             val view = FrameLayout(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(Color.argb(142, 16, 24, 32))
-                    setStroke(dp(1), Color.argb(125, 184, 245, 0))
+                    setColor(Color.argb(105, 16, 24, 32))
+                    setStroke(dp(1), Color.argb(95, 184, 245, 0))
                 }
-                alpha = 0.82f
+                alpha = 0.78f
                 elevation = dp(8).toFloat()
             }
             val mark = TextView(this).apply {
@@ -115,7 +115,7 @@ class FloatingBarService : Service() {
             params = p
             windowManager?.addView(view, p)
             bubble = view
-            attachDrag(view) { expand() }
+            attachDrag(view, onTap = { runQuickClean() }, onLongPress = { expand() })
         } catch (_: Exception) {
             stopSelf()
         }
@@ -159,11 +159,7 @@ class FloatingBarService : Service() {
                     cornerRadius = dp(24).toFloat()
                 }
                 setOnClickListener {
-                    sendBroadcast(
-                        Intent(this@FloatingBarService, XBoostWidgetProvider::class.java)
-                            .setAction(XBoostWidgetProvider.ACTION_CLEAN)
-                    )
-                    collapse()
+                    runQuickClean()
                 }
             }
             val close = TextView(this).apply {
@@ -182,7 +178,7 @@ class FloatingBarService : Service() {
             windowManager?.addView(row, p)
             panel = row
             expanded = true
-            attachDrag(handle) { collapse() }
+            attachDrag(handle, onTap = { collapse() }, onLongPress = { collapse() })
         } catch (_: Exception) {
             stopSelf()
         }
@@ -200,13 +196,24 @@ class FloatingBarService : Service() {
         }
     }
 
-    private fun attachDrag(view: View, onTap: () -> Unit) {
+    private fun runQuickClean() {
+        try {
+            sendBroadcast(
+                Intent(this, XBoostWidgetProvider::class.java)
+                    .setAction(XBoostWidgetProvider.ACTION_CLEAN)
+            )
+        } catch (_: Exception) { }
+        collapse()
+    }
+
+    private fun attachDrag(view: View, onTap: () -> Unit, onLongPress: () -> Unit) {
         view.setOnTouchListener(object : View.OnTouchListener {
             private var downRawX = 0f
             private var downRawY = 0f
             private var startX = 0
             private var startY = 0
             private var moved = false
+            private var downAt = 0L
 
             override fun onTouch(v: View, event: MotionEvent): Boolean {
                 val p = params ?: return false
@@ -217,6 +224,7 @@ class FloatingBarService : Service() {
                         startX = p.x
                         startY = p.y
                         moved = false
+                        downAt = event.eventTime
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
@@ -224,8 +232,9 @@ class FloatingBarService : Service() {
                         val dy = (event.rawY - downRawY).toInt()
                         if (abs(dx) > dp(5) || abs(dy) > dp(5)) moved = true
                         if (moved) {
-                            val maxX = (resources.displayMetrics.widthPixels - (view.width.takeIf { it > 0 } ?: dp(54))).coerceAtLeast(0)
-                            val maxY = (resources.displayMetrics.heightPixels - (view.height.takeIf { it > 0 } ?: dp(54))).coerceAtLeast(0)
+                            val activeView = if (expanded) panel else bubble
+                            val maxX = (resources.displayMetrics.widthPixels - (activeView?.width?.takeIf { it > 0 } ?: dp(54))).coerceAtLeast(0)
+                            val maxY = (resources.displayMetrics.heightPixels - (activeView?.height?.takeIf { it > 0 } ?: dp(54))).coerceAtLeast(0)
                             p.x = (startX + dx).coerceIn(0, maxX)
                             p.y = (startY + dy).coerceIn(0, maxY)
                             try { windowManager?.updateViewLayout(if (expanded) panel else bubble, p) } catch (_: Exception) {}
@@ -236,7 +245,7 @@ class FloatingBarService : Service() {
                         if (moved) {
                             getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                                 .putInt(KEY_X, p.x).putInt(KEY_Y, p.y).apply()
-                        } else onTap()
+                        } else if (event.eventTime - downAt >= 500L) onLongPress() else onTap()
                         return true
                     }
                     MotionEvent.ACTION_CANCEL -> return true
