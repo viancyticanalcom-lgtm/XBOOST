@@ -4,15 +4,22 @@
 
 XBOOST is based on the MIT-licensed Stop Apps project by gogibeta. The original project and its license are preserved in the source tree. XBOOST will adapt its functionality and interface for Android 12 devices, including Infinix XOS.
 
-## What it aims to do
-- Automate the system's own **Force stop** flow for apps selected by the user.
-- Keep a strict safety exclusion list for critical Android and OEM components.
-- Require the user to enable the Accessibility service manually in Android Settings.
-- Start no permanent background cleaner; work only during a requested run.
-- Keep the interface lightweight, private, and ad-free.
+## Implemented app functions
+- Automate Android's own **Force stop** flow for apps selected by the user.
+- Persist the selection so the home-screen widget can run the same cleanup directly, without opening the main activity.
+- Provide an optional floating quick-clean bar. It is started only when the user enables it and uses a low-priority foreground notification while visible.
+- Exclude the app currently in the foreground from widget and floating-bar cleanup when Usage Access is available. This protects the active game from being selected.
+- Show an animated RAM gauge and the battery temperature reported by Android. Battery temperature is not CPU temperature.
+- Use a dark, premium interface with reactive lime accents and a custom XBOOST launcher icon.
+- Require the user to enable Accessibility and, for the floating bar, Android's Display over other apps permission manually.
+- No ads, accounts, analytics, or runtime network requirement.
 
-## Important Android limitation
-A normal third-party app cannot silently force-stop other apps. XBOOST uses an Accessibility service to navigate the system App info screen and press the system's Force stop confirmation. The user must explicitly enable that service. This project is intended for sideloaded personal use and must not be represented as a Play Store-compliant accessibility tool.
+## Important Android limitations
+A normal third-party app cannot silently force-stop other apps. XBOOST uses an Accessibility service to navigate the system App info screen and press the system's Force stop confirmation. The user must explicitly enable that service.
+
+The widget and floating bar do not open the XBOOST main screen. They start the same cleanup engine directly. Android still requires the system App info screens during the operation, so the foreground game is excluded from the target list but may briefly pause while Android displays those screens. XBOOST returns to the previous app afterward. No third-party app can guarantee uninterrupted gameplay while force-stopping other apps without privileged system access.
+
+The widget cleans the last selection saved in XBOOST. After a successful direct cleanup, that selection is cleared to prevent accidental repeat runs. This project is intended for sideloaded personal use and must not be represented as a Play Store-compliant accessibility tool.
 
 ## Compatibility target
 - Android 8.0+ baseline inherited from upstream.
