@@ -1,6 +1,8 @@
 package com.stopapps.app.ui
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -30,6 +32,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -84,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stopapps.app.R
 import com.stopapps.app.data.AppEntry
+import com.stopapps.app.service.FloatingBarService
 import com.stopapps.app.service.RunProgress
 
 /**
@@ -170,6 +174,31 @@ fun HomeScreen(
                     containerColor = MaterialTheme.colorScheme.background
                 ),
                 actions = {
+                    IconButton(
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(context)) {
+                                try {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.parse("package:${context.packageName}")
+                                        )
+                                    )
+                                } catch (_: Exception) {
+                                }
+                            } else {
+                                try {
+                                    context.startService(
+                                        Intent(context, FloatingBarService::class.java)
+                                            .setAction(FloatingBarService.ACTION_TOGGLE)
+                                    )
+                                } catch (_: Exception) {
+                                }
+                            }
+                        }
+                    ) {
+                        Icon(Icons.Filled.Bolt, contentDescription = "Barra flotante")
+                    }
                     IconButton(onClick = { vm.refreshAll() }, enabled = !running) {
                         Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh))
                     }
