@@ -25,6 +25,7 @@ class PrefsStore(private val context: Context) {
         private val KEY_ACCESSIBILITY_CONSENT = booleanPreferencesKey("accessibility_consent")
         private val KEY_LAST_STOPPED = longPreferencesKey("last_stopped_time")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        private val KEY_WIDGET_SELECTION = stringSetPreferencesKey("widget_selection")
 
         /**
          * Packages whose stop attempt found a disabled "Force stop" button
@@ -45,6 +46,13 @@ class PrefsStore(private val context: Context) {
     /** Appearance choice: "system" (default), "light", or "dark". */
     val themeMode: Flow<String> =
         context.prefs.data.map { it[KEY_THEME_MODE] ?: "system" }
+
+    val widgetSelection: Flow<Set<String>> =
+        context.prefs.data.map { it[KEY_WIDGET_SELECTION] ?: emptySet() }
+
+    suspend fun setWidgetSelection(packages: Set<String>) {
+        context.prefs.edit { it[KEY_WIDGET_SELECTION] = packages }
+    }
 
     /**
      * Whether launchable system apps appear in the list. Defaults to true,
