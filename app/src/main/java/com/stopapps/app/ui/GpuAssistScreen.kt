@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
@@ -44,6 +45,7 @@ private enum class GpuProfile(val title: String, val advice: String) {
     QUALITY("Calidad", "Prioriza texturas y efectos visuales. Si aumenta el calor o cae la fluidez, vuelve a Equilibrado.")
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GpuAssistScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -109,9 +111,9 @@ fun GpuAssistScreen(onBack: () -> Unit) {
                 }
             }
             item {
-                Text("Perfiles por juego", style = MaterialTheme.typography.titleLarge)
+                Text("Perfiles por aplicación", style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Elige una guía para cada juego. Los cambios se guardan en el teléfono y no consumen datos móviles.",
+                    "Elige una guía para cada juego o aplicación compatible. Android no permite que XBOOST fuerce ajustes gráficos internos en otras apps. Los cambios se guardan localmente.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
