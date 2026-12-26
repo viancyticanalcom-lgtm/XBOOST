@@ -21,7 +21,7 @@ import androidx.core.view.WindowCompat
  * - Grouped background hierarchy: page background is a quiet gray/black,
  *   content sits on raised surface "groups" (HIG color.md › grouped
  *   backgrounds, lists-and-tables.md › grouped style).
- * - One restrained accent (blue) for interactive elements and status;
+ * - Reactive acid-lime accent for interactive elements and status;
  *   everything else is neutral label/secondary-label tones.
  * - Semantic light/dark pairs defined by role, respecting the system
  *   appearance with no app-level appearance switch (dark-mode.md).
@@ -59,7 +59,7 @@ private val LightColors = lightColorScheme(
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFB8F500),            // accent, brighter for dark bg
     onPrimary = Color(0xFF001A33),
-    primaryContainer = Color(0xFF164B4A),
+    primaryContainer = Color(0xFF263500),
     onPrimaryContainer = Color(0xFFEAF7C6),
     secondary = Color(0xFFAABAC4),
     onSecondary = Color(0xFF14252D),
