@@ -3,10 +3,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#62E6D5"
-        android:pathData="M25,24 L40,24 L83,84 L68,84 Z" />
+    <!-- Premium reactor shield silhouette -->
+    <path android:fillColor="#B8F500"
+        android:pathData="M54,10 L88,24 L86,57 Q82,80 54,98 Q26,80 22,57 L20,24 Z"/>
+    <path android:fillColor="#101820"
+        android:pathData="M54,18 L80,29 L78,56 Q74,74 54,88 Q34,74 30,56 L28,29 Z"/>
+    <!-- Interlocked X / energy blade -->
+    <path android:fillColor="#B8F500"
+        android:pathData="M36,34 L48,34 L72,72 L60,72 Z"/>
     <path android:fillColor="#FFFFFF"
-        android:pathData="M68,24 L83,24 L40,84 L25,84 Z" />
-    <path android:fillColor="#0B1118"
-        android:pathData="M47,45 L61,45 L61,63 L47,63 Z" />
+        android:pathData="M60,34 L72,34 L48,72 L36,72 Z"/>
+    <path android:fillColor="#B8F500"
+        android:pathData="M50,45 L58,45 L54,61 L46,61 Z"/>
 </vector>
