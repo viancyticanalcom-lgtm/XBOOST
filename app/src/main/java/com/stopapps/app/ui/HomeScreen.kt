@@ -32,7 +32,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -197,7 +196,7 @@ fun HomeScreen(
                             }
                         }
                     ) {
-                        Icon(Icons.Filled.Bolt, contentDescription = "Barra flotante")
+                        Icon(Icons.Filled.PlayArrow, contentDescription = "Barra flotante")
                     }
                     IconButton(onClick = { vm.refreshAll() }, enabled = !running) {
                         Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh))
