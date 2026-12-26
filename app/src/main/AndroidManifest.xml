@@ -56,6 +56,19 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <!-- Lightweight home-screen widget: live memory snapshot + app shortcut. -->
+        <receiver
+            android:name=".widget.XBoostWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/xboost_widget_info" />
+        </receiver>
+
         <!-- Foreground service that hosts a stop run -->
         <service
             android:name=".service.StopRunnerService"
