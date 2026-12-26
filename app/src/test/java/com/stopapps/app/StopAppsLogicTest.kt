@@ -9,6 +9,7 @@ import com.stopapps.app.accessibility.PackageOutcome
 import com.stopapps.app.accessibility.Step
 import com.stopapps.app.accessibility.nextStep
 import com.stopapps.app.data.AutoWhitelist
+import com.stopapps.app.data.ForegroundActivityTracker
 import com.stopapps.app.data.RunningClassifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -675,4 +676,32 @@ class StopAppsLogicTest {
         // Never negative: a noisy RAM delta is clamped.
         assertEquals("0 KB", com.stopapps.app.ui.formatBytes(-5L))
     }
+
+    // ---------- Foreground activity protection ----------
+
+    @Test
+    fun foregroundTracker_keepsPackageActiveDuringActivityTransition() {
+        val tracker = ForegroundActivityTracker()
+        tracker.record("game.pkg", "GameActivity", 100L, true)
+        tracker.record("game.pkg", "MenuActivity", 110L, true)
+        tracker.record("game.pkg", "GameActivity", 120L, false)
+        assertEquals("game.pkg", tracker.foregroundPackage())
+    }
+
+    @Test
+    fun foregroundTracker_switchesToMostRecentlyResumedPackage() {
+        val tracker = ForegroundActivityTracker()
+        tracker.record("game.pkg", "GameActivity", 100L, true)
+        tracker.record("music.pkg", "PlayerActivity", 200L, true)
+        assertEquals("music.pkg", tracker.foregroundPackage())
+    }
+
+    @Test
+    fun foregroundTracker_returnsNullWhenLastActiveActivityPauses() {
+        val tracker = ForegroundActivityTracker()
+        tracker.record("game.pkg", "GameActivity", 100L, true)
+        tracker.record("game.pkg", "GameActivity", 200L, false)
+        assertEquals(null, tracker.foregroundPackage())
+    }
+
 }
