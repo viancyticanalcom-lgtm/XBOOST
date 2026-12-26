@@ -30,6 +30,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +58,9 @@ fun GpuAssistScreen(onBack: () -> Unit) {
         val info = activityManager.deviceConfigurationInfo
         info?.glEsVersion ?: "No disponible"
     }
-    val gpuRenderer = remember { detectGpuRenderer() }
+    val gpuRenderer by produceState(initialValue = "Consultando GPU…") {
+        value = withContext(Dispatchers.Default) { detectGpuRenderer() }
+    }
     val vulkan = remember {
         pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL) ||
             pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
