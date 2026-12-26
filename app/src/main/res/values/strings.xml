@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XBOOST</string>
+    <string name="home_subtitle">Force-stop apps you choose, in one run.</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">XBOOST automation</string>
+    <string name="accessibility_service_description">XBOOST uses this service only while a stop run you started is in progress. It opens each selected app\'s system App info screen, reads that screen to find the “Force stop” button, and taps “Force stop” and “OK” for you. It does not read your messages, passwords, or other apps\' content, and nothing it sees leaves your device.</string>
+
+    <!-- Accessibility disclosure (shown before opening system Settings) -->
+    <string name="a11y_disclosure_title">How XBOOST uses accessibility</string>
+    <string name="a11y_disclosure_intro">Android has no button to force-stop several apps at once, so XBOOST uses an accessibility service to tap the buttons for you. Please read this before turning it on.</string>
+    <string name="a11y_disclosure_does_title">What it does</string>
+    <string name="a11y_disclosure_does">• Only runs during a stop run that you start.\n• Opens the system App info screen for each app you selected.\n• Reads that App info screen to find the “Force stop” button.\n• Taps “Force stop”, then taps “OK” on the confirmation dialog.</string>
+    <string name="a11y_disclosure_never_title">What it never does</string>
+    <string name="a11y_disclosure_never">• It does not read your messages, emails, passwords, or what you type.\n• It does not watch other apps or run in the background between runs.\n• It collects no data and sends nothing off your device. There are no accounts, ads, or analytics.</string>
+    <string name="a11y_disclosure_control">You stay in control: you choose which apps to stop, you can cancel a run at any time, and you can turn the service off in system Settings whenever you like.</string>
+    <string name="a11y_disclosure_agree">I agree</string>
+    <string name="a11y_disclosure_not_now">Not now</string>
+
+    <!-- Home -->
+    <string name="refresh">Refresh</string>
+    <string name="search_hint">Search apps…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_running">Running</string>
+    <string name="select_all">Select all</string>
+    <string name="clear">Clear</string>
+    <string name="no_apps">No apps match.</string>
+    <string name="no_running_no_usage">No running apps detected. Grant usage access above to detect running apps.</string>
+    <string name="status_running">Running</string>
+    <string name="status_not_running">Not running</string>
+    <string name="whitelist_action">Add to whitelist</string>
+    <string name="section_memory">Memory</string>
+    <string name="section_setup">Setup</string>
+    <string name="section_settings">Settings</string>
+    <string name="section_apps">Apps</string>
+    <string name="section_about">About</string>
+    <string name="apps_count">%1$d apps</string>
+    <string name="selected_count">%1$d selected</string>
+
+    <!-- RAM card -->
+    <string name="ram_title">Memory</string>
+    <string name="ram_loading">Reading memory info…</string>
+    <string name="ram_stats">%1$s of %2$s used (%3$d%%) • %4$s available</string>
+    <string name="ram_estimate_note">Estimated from memory readings before and after the run. Android may reuse freed memory right away, so the actual change varies.</string>
+    <string name="result_ram_change">Est. RAM change</string>
+    <string name="result_stopped">Stopped</string>
+    <string name="result_time">Time taken</string>
+    <string name="result_dismiss">Dismiss result</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Almost ready — finish setup</string>
+    <string name="setup_usage">Usage access — to show last-used info and re-list apps you open again</string>
+    <string name="setup_a11y">Accessibility service — to tap “Force stop” for the apps you select</string>
+    <string name="grant">Grant</string>
+    <string name="open_settings">Open settings</string>
+    <string name="allow">Allow</string>
+    <string name="setup_battery">Battery unrestricted — so the phone does not kill the accessibility service mid-run</string>
+    <string name="setup_battery_action">Battery settings</string>
+    <string name="setup_keep_alive_title">If the service keeps turning itself off (vivo / OriginOS):</string>
+    <string name="setup_keep_alive_steps">1. Settings → Battery → Background power consumption → XBOOST → allow background running.\n2. Settings → Apps → XBOOST → allow autostart if your phone shows it.\n3. In Recents, long-press XBOOST and lock it so it is not cleared.</string>
+    <string name="a11y_stopped_title">Accessibility service stopped</string>
+    <string name="a11y_stopped_text">Your phone turned the XBOOST accessibility service off, so stop runs cannot work. Tap below to turn it back on. If this keeps happening, set battery to unrestricted for XBOOST.</string>
+    <string name="a11y_stopped_action">Re-enable</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_needed">Needed</string>
+
+    <!-- Run controls -->
+    <string name="turbo_title">Turbo mode</string>
+    <string name="turbo_desc">No pause between apps. Runs finish sooner, but slow phones may miss a tap now and then.</string>
+    <string name="include_system_apps_title">Include system apps</string>
+    <string name="include_system_apps_desc">Show pre-installed system apps in the list. Turn off to only see apps you installed.</string>
+    <string name="stop_apps">Stop apps</string>
+    <string name="stop_n_apps">Stop %d apps</string>
+    <string name="select_hint">Select apps from the list below to enable this button.</string>
+    <string name="cancel_run">Cancel run</string>
+
+    <!-- Theme -->
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_how_it_works_title">How it works</string>
+    <string name="about_how_it_works">Android has no button to force-stop several apps at once. When you start a run, XBOOST opens each selected app\'s system App info screen and taps “Force stop” and “OK” for you, using the accessibility service you turned on. Apps on your whitelist are always skipped. Results are best-effort: Android decides what each app actually releases, and some apps restart themselves.</string>
+    <string name="about_accessibility_title">Accessibility use</string>
+    <string name="about_keep_alive_title">Keep the service alive (vivo / OriginOS)</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_not_set">Privacy policy link is not set yet.</string>
+    <string name="version">Version</string>
+
+    <!-- Whitelist -->
+    <string name="whitelist_title">Whitelist</string>
+    <string name="whitelist_empty">No whitelisted apps. Tap the lock icon on any app to always skip it.</string>
+    <string name="whitelist_desc">These apps will never appear in the list and will never be stopped.</string>
+    <string name="back">Back</string>
+    <string name="remove">Remove</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Stop runs</string>
+    <string name="notif_channel_desc">Progress and results of app stop runs.</string>
+    <string name="notif_title">XBOOST</string>
+    <string name="notif_starting">Preparing…</string>
+    <string name="notif_progress_text">%1$d of %2$d — %3$s</string>
+    <string name="notif_finishing">Finishing…</string>
+    <string name="notif_done_title">Stop run finished</string>
+    <string name="notif_done_text">%1$d stopped • %2$d failed • %3$d skipped • ≈%4$s estimated RAM change</string>
+    <string name="notif_accessibility_needed_title">Accessibility service is off</string>
+    <string name="notif_accessibility_needed_text">Enable the XBOOST accessibility service, then start the run again.</string>
+    <string name="notif_service_stopped_title">Accessibility service stopped</string>
+    <string name="notif_service_stopped_text">Your phone turned the service off mid-run, so the run stopped early (%1$d stopped). Open XBOOST to re-enable it.</string>
+    <string name="cancel">Cancel</string>
+    <!-- Progress overlay -->
+    <string name="progress_title_stopping">Stopping apps…</string>
+    <string name="progress_of">of</string>
+    <string name="progress_apps_done">%1$d of %2$d apps</string>
+</resources>
