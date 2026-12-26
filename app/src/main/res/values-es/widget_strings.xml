@@ -1,0 +1,4 @@
+<resources>
+    <string name="widget_name">XBOOST Reactor</string>
+    <string name="widget_description">Monitor de RAM y acceso rápido a XBOOST.</string>
+</resources>
