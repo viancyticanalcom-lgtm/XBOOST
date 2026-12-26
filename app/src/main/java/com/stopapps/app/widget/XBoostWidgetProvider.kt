@@ -1,6 +1,10 @@
 package com.stopapps.app.widget
 
 import android.app.ActivityManager
+import android.app.AppOpsManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.os.Process
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -30,17 +34,52 @@ class XBoostWidgetProvider : AppWidgetProvider() {
         val prefs = PrefsStore(context)
         val selected = runBlocking { prefs.widgetSelection.first() }
         val whitelist = runBlocking { prefs.whitelist.first() }
-        val packages = selected.filter { it != context.packageName && it !in whitelist }.distinct()
+        val foreground = foregroundPackage(context)
+        if (foreground == null) {
+            updateAll(context, "Concede Acceso de uso para proteger la app activa")
+            return
+        }
+        val packages = selected.filter {
+            it != context.packageName && it != foreground && it !in whitelist
+        }.distinct()
         when (StopAccessService.state(context)) {
             AccessibilityState.CONNECTED -> {
                 val turbo = runBlocking { prefs.turbo.first() }
                 if (packages.isNotEmpty()) {
                     StopRunnerService.start(context, packages, turbo, returnToApp = false)
                 } else {
-                    updateAll(context, "Selecciona apps en XBOOST")
+                    updateAll(context, "Sin apps seguras para limpiar")
                 }
             }
             else -> updateAll(context, "Activa Accesibilidad en XBOOST")
+        }
+    }
+
+    /** Most recent resumed app, used as a hard exclusion so the active game is never targeted. */
+    private fun foregroundPackage(context: Context): String? {
+        return try {
+            val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            if (ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+                != AppOpsManager.MODE_ALLOWED
+            ) return null
+            val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val events = usage.queryEvents(System.currentTimeMillis() - 20_000L, System.currentTimeMillis())
+            val event = UsageEvents.Event()
+            var latestTime = 0L
+            var latestPackage: String? = null
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+                    (android.os.Build.VERSION.SDK_INT >= 29 &&
+                        event.eventType == UsageEvents.Event.ACTIVITY_RESUMED)
+                if (resumed && event.timeStamp >= latestTime) {
+                    latestTime = event.timeStamp
+                    latestPackage = event.packageName
+                }
+            }
+            latestPackage
+        } catch (_: Exception) {
+            null
         }
     }
 
