@@ -24,8 +24,9 @@ The widget cleans the last selection saved in XBOOST. After a successful direct 
 ## How to use the quick controls
 1. Open XBOOST and select the apps you want to clean. The selection is saved for the widget and floating bar.
 2. Add **XBOOST Reactor** from Android's home-screen widget picker. Tap **LIMPIAR SELECCIÓN** to run the cleanup directly.
-3. In XBOOST, tap the floating-bar control in the top bar. Grant **Display over other apps** when Android asks, then tap the control again. The floating bar can be closed with its × button.
-4. The active foreground app is excluded when Usage Access is granted. A successful direct cleanup clears the saved selection, so select a new batch before the next run.
+3. In XBOOST, tap the floating-control button in the top bar. If needed, XBOOST opens Android's **Display over other apps** permission page; when you return, the floating control starts automatically.
+4. The floating control begins as a small translucent draggable X bubble. Tap it once to run the saved cleanup directly; long-press it to expand the panel. Drag it to a comfortable screen position. The expanded panel has a clean button and an × button to close the control.
+5. The active foreground app is excluded when Usage Access is granted. A successful direct cleanup clears the saved selection, so select a new batch before the next run.
 
 The RAM and battery-temperature gauges update while XBOOST is open. The temperature reading is the battery sensor exposed by Android; devices may not expose a reading.
 
