@@ -12,6 +12,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import android.widget.Toast
 import com.stopapps.app.R
 import com.stopapps.app.accessibility.AccessibilityState
 import com.stopapps.app.accessibility.StopAccessService
@@ -95,6 +96,7 @@ class XBoostWidgetProvider : AppWidgetProvider() {
     }
 
     private fun updateAll(context: Context, status: String?) {
+        if (status != null) Toast.makeText(context, status, Toast.LENGTH_LONG).show()
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val memory = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memory)
