@@ -619,6 +619,10 @@ private fun RamCard(
         batteryTemperature >= 40f -> Color(0xFFFFB020)
         else -> Color(0xFFB8F500)
     }
+    val animatedTemperature by animateFloatAsState(
+        targetValue = ((batteryTemperature ?: 0f) / 55f).coerceIn(0f, 1f),
+        label = "battery-temperature-gauge"
+    )
     GroupSurface {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -682,21 +686,29 @@ private fun RamCard(
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painterResource(R.drawable.ic_memory),
-                    contentDescription = null,
-                    tint = temperatureColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("TEMPERATURA DE BATERÍA", style = MaterialTheme.typography.labelMedium)
-                Spacer(Modifier.weight(1f))
-                Text(
-                    batteryTemperature?.let { String.format(java.util.Locale.getDefault(), "%.1f °C", it) } ?: "No disponible",
-                    color = temperatureColor,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(Modifier.weight(1f)) {
+                    Text("TEMPERATURA DE BATERÍA", style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        "Sensor de batería",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(58.dp)) {
+                    CircularProgressIndicator(
+                        progress = { animatedTemperature },
+                        modifier = Modifier.fillMaxSize(),
+                        color = temperatureColor,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        strokeWidth = 5.dp
+                    )
+                    Text(
+                        batteryTemperature?.let { String.format(java.util.Locale.getDefault(), "%.0f°", it) } ?: "--",
+                        color = temperatureColor,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
             Text(
                 "La temperatura corresponde a la batería, no al procesador.",
