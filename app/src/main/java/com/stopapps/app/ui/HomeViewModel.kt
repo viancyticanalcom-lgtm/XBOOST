@@ -263,7 +263,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 _hasUsageAccess.value = withContext(Dispatchers.IO) {
                     repo.hasUsageAccess()
                 }
-                delay(1500)
+                delay(5000)
             }
         }
     }
