@@ -216,12 +216,12 @@ class StopRunnerService : Service() {
                     try {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                             kotlinx.coroutines.delay(if (turbo) 400 else 800)
+                            val svc = StopAccessService.instance
+                            if (svc != null) {
+                                svc.pressBack()
+                                kotlinx.coroutines.delay(if (turbo) 400 else 600)
+                            }
                             if (returnToApp) {
-                                val svc = StopAccessService.instance
-                                if (svc != null) {
-                                    svc.pressBack()
-                                    kotlinx.coroutines.delay(if (turbo) 400 else 600)
-                                }
                                 try {
                                     val home = Intent(applicationContext, MainActivity::class.java)
                                         .setFlags(
