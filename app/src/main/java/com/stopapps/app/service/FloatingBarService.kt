@@ -1,5 +1,8 @@
 package com.stopapps.app.service
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
@@ -12,6 +15,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.stopapps.app.R
 import com.stopapps.app.widget.XBoostWidgetProvider
 
 /** User-started, on-demand floating control. It is not started at boot. */
@@ -26,9 +30,28 @@ class FloatingBarService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (bar == null) showBar() else hideBar()
+        if (bar == null) {
+            startOverlayForeground()
+            showBar()
+        } else hideBar()
         if (bar == null) stopSelf()
         return START_NOT_STICKY
+    }
+
+    private fun startOverlayForeground() {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(
+                NotificationChannel("xboost_overlay", "XBOOST floating bar", NotificationManager.IMPORTANCE_LOW)
+            )
+        }
+        val notification = Notification.Builder(this, "xboost_overlay")
+            .setSmallIcon(R.drawable.ic_memory)
+            .setContentTitle("XBOOST")
+            .setContentText("Barra flotante activa")
+            .setOngoing(true)
+            .build()
+        startForeground(2202, notification)
     }
 
     private fun showBar() {
