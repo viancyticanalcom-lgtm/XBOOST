@@ -29,6 +29,7 @@ import com.stopapps.app.accessibility.ForceStopEngineHolder
 import com.stopapps.app.accessibility.StopAccessService
 import com.stopapps.app.data.PrefsStore
 import com.stopapps.app.data.AutoWhitelist
+import com.stopapps.app.data.ForegroundActivityTracker
 import com.stopapps.app.widget.XBoostWidgetProvider
 import com.stopapps.app.ui.formatBytes
 import kotlinx.coroutines.CoroutineScope
@@ -188,8 +189,7 @@ class StopRunnerService : Service() {
 
         val now = System.currentTimeMillis()
         val usage = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        var foreground: String? = null
-        var latest = 0L
+        val tracker = ForegroundActivityTracker()
         try {
             val events = usage.queryEvents(now - 24L * 60L * 60L * 1000L, now)
             val event = UsageEvents.Event()
@@ -201,15 +201,19 @@ class StopRunnerService : Service() {
                 val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
                     (Build.VERSION.SDK_INT >= 29 &&
                         event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
-                if ((resumed || paused) && event.timeStamp >= latest) {
-                    latest = event.timeStamp
-                    if (resumed) foreground = event.packageName
-                    else if (event.packageName == foreground) foreground = null
+                if (resumed || paused) {
+                    tracker.record(
+                        event.packageName,
+                        event.className,
+                        event.timeStamp,
+                        resumed
+                    )
                 }
             }
         } catch (_: Exception) {
             return null
         }
+        val foreground = tracker.foregroundPackage()
         if (foreground.isNullOrBlank()) return null
 
         val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
