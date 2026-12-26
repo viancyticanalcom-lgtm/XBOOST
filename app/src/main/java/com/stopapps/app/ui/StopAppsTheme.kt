@@ -23,8 +23,8 @@ import androidx.core.view.WindowCompat
  *   backgrounds, lists-and-tables.md › grouped style).
  * - Reactive acid-lime accent for interactive elements and status;
  *   everything else is neutral label/secondary-label tones.
- * - Semantic light/dark pairs defined by role, respecting the system
- *   appearance with no app-level appearance switch (dark-mode.md).
+ * - Semantic light/dark pairs defined by role, respecting the user's
+ *   system, light, or dark appearance preference.
  * - Type scale mapped from HIG sizes (tokens.md): Large Title 34,
  *   Title 28/22/20, Headline 17 semibold, Body 17, Subhead 15,
  *   Footnote 13, Caption 12. System font (Roboto) throughout.
