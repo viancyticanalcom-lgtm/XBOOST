@@ -15,7 +15,6 @@ android {
         targetSdk = 32
         versionCode = 1
         versionName = "1.0.0"
-        resourceConfigurations += "en"
         vectorDrawables { useSupportLibrary = true }
     }
 
