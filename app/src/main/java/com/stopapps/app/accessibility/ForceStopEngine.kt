@@ -690,7 +690,7 @@ class ForceStopEngine(private val appContext: Context) {
             if (winId in handledWindowIds) return
             when (stage) {
                 Stage.WAIT_FORCE_STOP -> handleForceStopWindow(source, eventPkg)
-                Stage.WAIT_CONFIRM -> handleConfirmWindow(source)
+                Stage.WAIT_CONFIRM -> handleConfirmWindow(source, eventPkg)
                 Stage.IDLE -> Unit
             }
         } catch (_: Exception) {
@@ -758,10 +758,15 @@ class ForceStopEngine(private val appContext: Context) {
 
     // ------------------------------------------------------ confirmation stage
 
-    private fun handleConfirmWindow(root: AccessibilityNodeInfo) {
+    private fun handleConfirmWindow(root: AccessibilityNodeInfo, eventPkg: String) {
         if (stage != Stage.WAIT_CONFIRM) return
-        // Never confirm a delete-app-data dialog: its positive button
-        // (DELETE) shares android:id/button1 with the force-stop OK.
+        // The positive button id is shared by many Android dialogs. Only
+        // confirm when this window explicitly contains the localized
+        // force-stop prompt; otherwise leave it untouched and let the
+        // package watchdog retry/abort safely.
+        if (!treeContainsForceStopPrompt(root, eventPkg)) return
+        // Never confirm a delete-app-data dialog, even if an OEM happens
+        // to include overlapping wording in its prompt.
         if (treeContainsDeleteDataText(root)) {
             try {
                 StopAccessService.instance?.pressBack()
@@ -880,6 +885,42 @@ class ForceStopEngine(private val appContext: Context) {
         findClickableByText(root, "Force stop")?.let { return it }
         // 3. View-id fallback for OEM Settings variants.
         return findClickableByViewIdSuffix(root)
+    }
+
+    /**
+     * Require explicit force-stop wording in the confirmation window.
+     * Android reuses button1 for unrelated destructive dialogs, so matching
+     * the button alone is not sufficient authorization to click it.
+     */
+    private fun treeContainsForceStopPrompt(
+        root: AccessibilityNodeInfo,
+        eventPkg: String
+    ): Boolean {
+        val phrases = (localizedForceStopTexts(eventPkg) + setOf(
+            "force stop", "forzar detención", "forzar la detención",
+            "forzar detencion", "forzar la detencion"
+        )).map { it.trim().lowercase() }.filter { it.length >= 6 }
+        if (phrases.isEmpty()) return false
+        val budget = intArrayOf(MAX_NODE_VISITS)
+        fun visit(node: AccessibilityNodeInfo): Boolean {
+            if (budget[0]-- <= 0) return false
+            val text = try {
+                node.text?.toString()?.lowercase().orEmpty()
+            } catch (_: Exception) { "" }
+            val description = try {
+                node.contentDescription?.toString()?.lowercase().orEmpty()
+            } catch (_: Exception) { "" }
+            if (phrases.any { phrase ->
+                    text.contains(phrase) || description.contains(phrase)
+                }) return true
+            for (index in 0 until node.childCount) {
+                val child = try { node.getChild(index) } catch (_: Exception) { null }
+                    ?: continue
+                if (visit(child)) return true
+            }
+            return false
+        }
+        return visit(root)
     }
 
     private fun findConfirmButton(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
