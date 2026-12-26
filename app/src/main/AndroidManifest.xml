@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Launcher-intent query: lets us enumerate every launchable app on
          Android 11+ without the QUERY_ALL_PACKAGES permission -->
@@ -68,6 +69,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/xboost_widget_info" />
         </receiver>
+
+        <!-- User-started floating quick-clean control; not started at boot. -->
+        <service
+            android:name=".service.FloatingBarService"
+            android:exported="false" />
 
         <!-- Foreground service that hosts a stop run -->
         <service
