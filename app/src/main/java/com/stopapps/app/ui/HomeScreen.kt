@@ -612,6 +612,7 @@ private fun RamCard(
         percent >= 70 -> Color(0xFFFFB020)
         else -> Color(0xFFB8F500)
     }
+    val gaugeTrackColor = MaterialTheme.colorScheme.surfaceVariant
     val temperatureColor = when {
         batteryTemperature == null -> MaterialTheme.colorScheme.onSurfaceVariant
         batteryTemperature >= 45f -> Color(0xFFFF4D4D)
@@ -626,7 +627,7 @@ private fun RamCard(
                         val w = size.width
                         val h = size.height
                         val circle = Path().apply { addOval(Rect(0f, 0f, w, h)) }
-                        drawCircle(color = MaterialTheme.colorScheme.surfaceVariant)
+                        drawCircle(color = gaugeTrackColor)
                         clipPath(circle) {
                             val level = h * (1f - animatedPercent)
                             val water = Path().apply {
