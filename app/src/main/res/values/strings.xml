@@ -116,4 +116,6 @@
     <string name="progress_title_stopping">Stopping apps…</string>
     <string name="progress_of">of</string>
     <string name="progress_apps_done">%1$d of %2$d apps</string>
+    <string name="widget_name">XBOOST Reactor</string>
+    <string name="widget_description">RAM monitor and quick access to XBOOST.</string>
 </resources>
