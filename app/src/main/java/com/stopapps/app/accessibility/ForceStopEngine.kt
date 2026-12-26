@@ -542,7 +542,7 @@ class ForceStopEngine(private val appContext: Context) {
                             missingSinceMs = 0L
                         }
                     }
-                    Stage.WAIT_CONFIRM -> handleConfirmWindow(root, eventPkg)
+                    Stage.WAIT_CONFIRM -> handleConfirmWindow(root, rootPkg)
                     Stage.IDLE -> Unit
                 }
             } catch (_: Exception) {
