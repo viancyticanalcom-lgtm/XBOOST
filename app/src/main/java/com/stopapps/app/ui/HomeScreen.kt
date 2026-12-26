@@ -118,7 +118,8 @@ import com.stopapps.app.service.RunProgress
 fun HomeScreen(
     vm: HomeViewModel = viewModel(),
     onOpenWhitelist: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onOpenGpuAssist: () -> Unit
 ) {
     val context = LocalContext.current
     val overlayPermissionLauncher = rememberLauncherForActivityResult(
@@ -222,6 +223,9 @@ fun HomeScreen(
                         }
                     ) {
                         Icon(Icons.Filled.PlayArrow, contentDescription = "Barra flotante")
+                    }
+                    IconButton(onClick = onOpenGpuAssist) {
+                        Text("GPU", style = MaterialTheme.typography.labelMedium)
                     }
                     IconButton(onClick = { vm.refreshAll() }, enabled = !running) {
                         Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh))
