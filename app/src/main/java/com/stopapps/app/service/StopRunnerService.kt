@@ -116,6 +116,11 @@ class StopRunnerService : Service() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+                // A widget/floating-control launch uses startForegroundService.
+                // Enter foreground immediately, before UsageEvents and package
+                // validation, so Android's five-second foreground deadline is
+                // never consumed by safety checks on the main thread.
+                startAsForeground(getString(R.string.notif_starting))
                 val safePackages = safeTargets(packages)
                 if (safePackages == null) {
                     notifySummary(
@@ -159,7 +164,6 @@ class StopRunnerService : Service() {
                 if (ForceStopEngineHolder.engine?.running == true) {
                     return START_NOT_STICKY
                 }
-                startAsForeground(getString(R.string.notif_starting))
                 beginRun(safePackages, turbo, returnToApp)
             }
         }
