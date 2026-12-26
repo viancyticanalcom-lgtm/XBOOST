@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.stopapps.app.ui.AboutScreen
 import com.stopapps.app.ui.HomeScreen
+import com.stopapps.app.ui.GpuAssistScreen
 import com.stopapps.app.ui.HomeViewModel
 import com.stopapps.app.ui.StopAppsTheme
 import com.stopapps.app.ui.WhitelistScreen
@@ -58,7 +59,8 @@ class MainActivity : ComponentActivity() {
                         HomeScreen(
                             vm = vm,
                             onOpenWhitelist = { nav.navigate("whitelist") },
-                            onOpenAbout = { nav.navigate("about") }
+                            onOpenAbout = { nav.navigate("about") },
+                            onOpenGpuAssist = { nav.navigate("gpu") }
                         )
                     }
                     composable("whitelist") {
@@ -66,6 +68,9 @@ class MainActivity : ComponentActivity() {
                     }
                     composable("about") {
                         AboutScreen(onBack = { nav.popBackStack() })
+                    }
+                    composable("gpu") {
+                        GpuAssistScreen(onBack = { nav.popBackStack() })
                     }
                 }
             }
