@@ -70,6 +70,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -118,6 +121,18 @@ fun HomeScreen(
     onOpenAbout: () -> Unit
 ) {
     val context = LocalContext.current
+    val overlayPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(context)) {
+            try {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, FloatingBarService::class.java).setAction(FloatingBarService.ACTION_TOGGLE)
+                )
+            } catch (_: Exception) { }
+        }
+    }
     val apps by vm.apps.collectAsState()
     val ram by vm.ram.collectAsState()
     val batteryTemperature by vm.batteryTemperature.collectAsState()
@@ -189,23 +204,20 @@ fun HomeScreen(
                     IconButton(
                         onClick = {
                             if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(context)) {
-                                try {
-                                    context.startActivity(
-                                        Intent(
-                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                            Uri.parse("package:${context.packageName}")
-                                        )
+                                overlayPermissionLauncher.launch(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:${context.packageName}")
                                     )
-                                } catch (_: Exception) {
-                                }
+                                )
                             } else {
                                 try {
-                                    context.startService(
+                                    ContextCompat.startForegroundService(
+                                        context,
                                         Intent(context, FloatingBarService::class.java)
                                             .setAction(FloatingBarService.ACTION_TOGGLE)
                                     )
-                                } catch (_: Exception) {
-                                }
+                                } catch (_: Exception) { }
                             }
                         }
                     ) {
