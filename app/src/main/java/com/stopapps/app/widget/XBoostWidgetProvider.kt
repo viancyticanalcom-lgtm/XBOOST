@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
 /** Direct-action widget: runs the same selected-app engine without opening the UI. */
 class XBoostWidgetProvider : AppWidgetProvider() {
     companion object {
-        private const val ACTION_CLEAN = "com.xboost.app.widget.CLEAN"
+        const val ACTION_CLEAN = "com.xboost.app.widget.CLEAN"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
