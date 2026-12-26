@@ -150,6 +150,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                     // re-runs the same set by accident.
                     _selection.value =
                         selectionAfterRun(_selection.value, pendingRunPackages)
+                    viewModelScope.launch { prefs.setWidgetSelection(_selection.value) }
                     pendingRunPackages = emptySet()
                     // A run just finished: reload the app list so the
                     // running counts and rows refresh without a manual
@@ -159,6 +160,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        viewModelScope.launch { _selection.value = prefs.widgetSelection.first() }
         refreshAll()
         startMonitors()
     }
@@ -265,18 +267,22 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         _selection.value = _selection.value.toMutableSet().also { s ->
             if (!s.add(pkg)) s.remove(pkg)
         }
+        viewModelScope.launch { prefs.setWidgetSelection(_selection.value) }
     }
 
     fun selectAllRunning(visible: List<AppEntry>) {
         _selection.value = _selection.value + visible.filter { it.isRunning }.map { it.packageName }
+        viewModelScope.launch { prefs.setWidgetSelection(_selection.value) }
     }
 
     fun selectAllVisible(visible: List<AppEntry>) {
         _selection.value = _selection.value + visible.map { it.packageName }
+        viewModelScope.launch { prefs.setWidgetSelection(_selection.value) }
     }
 
     fun clearSelection() {
         _selection.value = emptySet()
+        viewModelScope.launch { prefs.setWidgetSelection(emptySet()) }
     }
 
     // ---------- whitelist / turbo ----------
