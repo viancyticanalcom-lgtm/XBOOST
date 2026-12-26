@@ -37,6 +37,9 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     private val _ram = MutableStateFlow<RamInfo?>(null)
     val ram: StateFlow<RamInfo?> = _ram.asStateFlow()
 
+    private val _batteryTemperature = MutableStateFlow<Float?>(null)
+    val batteryTemperature: StateFlow<Float?> = _batteryTemperature.asStateFlow()
+
     private val _loading = MutableStateFlow(true)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
 
@@ -236,7 +239,11 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun refreshRam() {
-        _ram.value = withContext(Dispatchers.IO) { repo.ramInfo() }
+        val readings = withContext(Dispatchers.IO) {
+            repo.ramInfo() to repo.batteryTemperatureCelsius()
+        }
+        _ram.value = readings.first
+        _batteryTemperature.value = readings.second
     }
 
     private fun startMonitors() {
@@ -249,6 +256,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 // shows up live. These are binder IPCs to system_server:
                 // they must NOT run on the main thread.
                 refreshA11yAndBattery()
+                refreshRam()
                 _hasUsageAccess.value = withContext(Dispatchers.IO) {
                     repo.hasUsageAccess()
                 }
