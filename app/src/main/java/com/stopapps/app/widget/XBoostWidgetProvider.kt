@@ -17,6 +17,7 @@ import com.stopapps.app.R
 import com.stopapps.app.accessibility.AccessibilityState
 import com.stopapps.app.accessibility.StopAccessService
 import com.stopapps.app.data.PrefsStore
+import com.stopapps.app.data.ForegroundActivityTracker
 import com.stopapps.app.service.StopRunnerService
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -69,8 +70,7 @@ class XBoostWidgetProvider : AppWidgetProvider() {
             // several minutes is still recognized as the active package.
             val events = usage.queryEvents(now - 24L * 60L * 60L * 1000L, now)
             val event = UsageEvents.Event()
-            var latestTime = 0L
-            var latestPackage: String? = null
+            val tracker = ForegroundActivityTracker()
             while (events.hasNextEvent()) {
                 events.getNextEvent(event)
                 val resumed = event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
@@ -79,13 +79,16 @@ class XBoostWidgetProvider : AppWidgetProvider() {
                 val paused = event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND ||
                     (android.os.Build.VERSION.SDK_INT >= 29 &&
                         event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)
-                if ((resumed || paused) && event.timeStamp >= latestTime) {
-                    latestTime = event.timeStamp
-                    if (resumed) latestPackage = event.packageName
-                    else if (event.packageName == latestPackage) latestPackage = null
+                if (resumed || paused) {
+                    tracker.record(
+                        event.packageName,
+                        event.className,
+                        event.timeStamp,
+                        resumed
+                    )
                 }
             }
-            latestPackage
+            tracker.foregroundPackage()
         } catch (_: Exception) {
             null
         }
