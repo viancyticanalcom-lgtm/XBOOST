@@ -46,6 +46,18 @@ class AppRepository(private val context: Context) {
         return RamInfo(mi.totalMem, mi.availMem)
     }
 
+    /** Battery temperature in Celsius, supplied by Android's sticky battery broadcast. */
+    fun batteryTemperatureCelsius(): Float? {
+        return try {
+            val battery = context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val tenths = battery?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                ?: Int.MIN_VALUE
+            if (tenths == Int.MIN_VALUE || tenths <= 0) null else tenths / 10f
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     /** True if the user granted "Usage access" (PACKAGE_USAGE_STATS app-op). */
     fun hasUsageAccess(): Boolean {
         return try {
